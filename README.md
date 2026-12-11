@@ -1,5 +1,7 @@
 # smooth-shell
 
+**Website:** https://epode-studio.github.io/smooth-shell/
+
 A Claude Code plugin that keeps Claude's terminal from hanging. Claude's shell has no keyboard, so anything that waits for a person used to stall the session or end with "type `! …` yourself". With smooth-shell:
 
 | When a command… | what happens |
@@ -14,8 +16,6 @@ Secrets use the same dialog, naming what is asked for and where it goes; Claude 
 Claude can also run anything in your Terminal on purpose: `in-terminal <command>`.
 
 macOS only (Terminal.app, Touch ID, the System Events dialog). The Touch ID helper is built from `src/touchid-sudo.swift` with `swiftc` at session start. The dialog needs Terminal → System Events allowed under Privacy & Security → Automation, once.
-
-Ideas taken from [Crush](https://github.com/charmbracelet/crush) (`internal/shell/run.go`, its terminal tool).
 
 ## Install
 

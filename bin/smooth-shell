@@ -1,8 +1,7 @@
 #!/bin/bash
-# smooth-shell: Claude Code hooks that keep Claude's terminal from ever hanging.
-# Ideas taken from Crush (charmbracelet/crush, internal/shell/run.go and its
-# terminal tool): force editors and pagers off, route passwords to a dialog,
-# and hand anything that needs a person to a real terminal.
+# smooth-shell: Claude Code hooks that keep Claude's terminal from ever hanging:
+# editors and pagers off, passwords through Touch ID or a dialog, and anything
+# that needs a person handed to a real terminal.
 set -uo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 askpass="$here/askpass"
