@@ -1,0 +1,83 @@
+#!/bin/sh
+# smooth-shell askpass: how Claude's sudo and secrets reach a person.
+#
+# For sudo (SUDO_ASKPASS):
+#   1. Touch ID, if a password is kept: touchid-sudo shows a Touch ID prompt that
+#      names the command, then hands sudo the password from the Keychain.
+#   2. Otherwise a dialog that says what will run and where, with Cancel/Allow.
+#      The first password typed there is checked and kept for Touch ID next time.
+# For any other secret (CLAUDE_ASKPASS_PROMPT set):
+#   a dialog naming the secret and where it goes (CLAUDE_ASKPASS_DEST).
+#   Pipe the output straight into the consumer; never print or capture it:
+#     CLAUDE_ASKPASS_PROMPT="Paddle API key" CLAUDE_ASKPASS_DEST="Cloudflare secret" \
+#       "$SMOOTH_SHELL_ASKPASS" | cf secret put PADDLE_API_KEY
+#
+# Lessons kept from ~/.claude/askpass.sh (2026-07-26, 2026-11-09):
+# - The dialog goes through System Events. A bare `display dialog` from Claude's
+#   shell never reached the screen and failed after ~120 s with -1712.
+# - Bind the dialog result (`set r to …`). Reading `gave up of result` rebinds
+#   `result` to false, and a typed password then reads as a failure.
+# - An unanswered dialog gives up after CLAUDE_ASKPASS_TIMEOUT (120 s) and fails
+#   loudly, instead of leaving a privileged command silently waiting forever.
+here="$(cd "$(dirname "$0")" && pwd)"
+TIMEOUT="${CLAUDE_ASKPASS_TIMEOUT:-120}"
+tid="$here/touchid-sudo"
+
+# One line per request in ~/Library/Logs/smooth-shell.log: which way it was
+# answered, never the secret.
+log() { printf '%s %s\n' "$(date '+%F %T')" "$*" >> "$HOME/Library/Logs/smooth-shell.log" 2>/dev/null; }
+
+clean() { printf '%s' "$1" | tr -d '"\\' | tr '\n' ' ' | cut -c1-300; }
+
+if [ -z "${CLAUDE_ASKPASS_PROMPT:-}" ]; then
+  mode=sudo
+  # 1. Touch ID
+  if [ -x "$tid" ] && "$tid" has; then
+    pw=$("$tid" get); rc=$?
+    case $rc in
+      0) log "sudo: Touch ID ok (${SMOOTH_SHELL_SUDO_WHAT:-?})"; printf '%s\n' "$pw"; exit 0 ;;
+      1) log "sudo: Touch ID cancelled"; echo "askpass: Touch ID was cancelled or refused; nothing ran." >&2; exit 1 ;;
+      *) log "sudo: Touch ID not available (rc=$rc), using the dialog" ;;  # 2 no password kept, 3 Touch ID unavailable: use the dialog
+    esac
+  fi
+  what=$(clean "${SMOOTH_SHELL_SUDO_WHAT:-a command}")
+  where=$(clean "$(basename "$PWD")")
+  TITLE="Claude Code wants to run as administrator"
+  BODY="${what}\n\nin ${where}\n\nEnter your Mac password to allow it."
+  [ -x "$tid" ] && BODY="${BODY} After this, Touch ID will do."
+  BUTTON="Allow"
+else
+  mode=secret
+  label=$(clean "$CLAUDE_ASKPASS_PROMPT")
+  dest=$(clean "${CLAUDE_ASKPASS_DEST:-}")
+  TITLE="Claude Code needs a secret"
+  BODY="${label}"
+  [ -n "$dest" ] && BODY="${BODY}\n→ ${dest}"
+  BODY="${BODY}\n\nIt goes straight there. Claude never sees it."
+  BUTTON="Continue"
+fi
+
+ICON='(POSIX file "/System/Library/CoreServices/CoreTypes.bundle/Contents/Resources/LockedIcon.icns")'
+ERRFILE=$(mktemp -t askpass-err)
+PW=$(osascript \
+  -e 'tell application "System Events" to activate' \
+  -e "tell application \"System Events\" to set r to display dialog \"${BODY}\" default answer \"\" with title \"${TITLE}\" with icon ${ICON} buttons {\"Cancel\", \"${BUTTON}\"} default button \"${BUTTON}\" cancel button \"Cancel\" with hidden answer giving up after ${TIMEOUT}" \
+  -e 'if gave up of r then return "___CLAUDE_ASKPASS_TIMEOUT___"' \
+  -e 'return text returned of r' 2>"$ERRFILE")
+rc=$?
+err=$(cat "$ERRFILE" 2>/dev/null); rm -f "$ERRFILE"
+
+if [ "$PW" = "___CLAUDE_ASKPASS_TIMEOUT___" ]; then
+  echo "askpass: nobody answered within ${TIMEOUT}s; stopping instead of waiting forever." >&2; exit 1
+fi
+case "$err" in *-128*) log "$mode: dialog cancelled"; echo "askpass: you pressed Cancel; nothing ran." >&2; exit 1 ;; esac
+if [ $rc -ne 0 ] || [ -z "$PW" ]; then
+  echo "askpass: the dialog failed (rc=$rc)${err:+: $err}. This is not a timeout." >&2; exit 1
+fi
+
+log "$mode: dialog answered"
+# First sudo password: check it and keep it for Touch ID next time.
+if [ "$mode" = sudo ] && [ -x "$tid" ]; then
+  printf '%s\n' "$PW" | "$tid" store 2>/dev/null || true
+fi
+printf '%s\n' "$PW"

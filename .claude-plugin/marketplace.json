@@ -1,0 +1,7 @@
+{
+  "name": "smooth-shell",
+  "owner": { "name": "Paul Nylund" },
+  "plugins": [
+    { "name": "smooth-shell", "source": "./", "description": "Claude's terminal never hangs: no editor or pager traps, sudo through a password dialog, logins in a real Terminal window." }
+  ]
+}

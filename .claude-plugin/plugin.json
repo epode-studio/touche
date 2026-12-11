@@ -1,0 +1,7 @@
+{
+  "name": "smooth-shell",
+  "version": "0.1.0",
+  "description": "Claude's terminal never hangs: no editor or pager traps, sudo through a password dialog, and logins in a real Terminal window that Claude waits for.",
+  "author": { "name": "Paul Nylund" },
+  "license": "MIT"
+}

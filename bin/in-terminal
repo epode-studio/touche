@@ -1,0 +1,40 @@
+#!/bin/bash
+# in-terminal <command...>
+# Run a command that needs a person (a login, a passphrase, a yes/no, a full-screen
+# program) in a real Terminal window, wait for it to finish, then print what happened
+# and exit with the command's own exit code. Claude's shell has no keyboard; this
+# lends it yours for one command.
+set -u
+[ $# -gt 0 ] || { echo "usage: in-terminal <command...>" >&2; exit 64; }
+cmd="$*"
+wait_s="${SMOOTH_SHELL_WAIT:-570}"
+dir=$(mktemp -d -t smooth-shell)
+printf '%s' "$cmd" > "$dir/cmd"
+printf '%s' "$PWD" > "$dir/cwd"
+cat > "$dir/run.command" <<RUN
+#!/bin/bash
+d="$dir"
+cd "\$(cat "\$d/cwd")" || exit 1
+printf '\033]0;Claude Code needs you\007'
+printf '\033[1mClaude Code needs you to finish this:\033[0m\n  \$ %s\n\n' "\$(cat "\$d/cmd")"
+script -q "\$d/transcript" "\${SHELL:-/bin/zsh}" -lic "\$(cat "\$d/cmd")"
+rc=\$?
+echo "\$rc" > "\$d/exit"
+printf '\n\033[1mDone (exit %s). Claude is carrying on; you can close this window.\033[0m\n' "\$rc"
+RUN
+chmod +x "$dir/run.command"
+if ! open -a Terminal "$dir/run.command"; then
+  echo "in-terminal: could not open a Terminal window" >&2; exit 69
+fi
+echo "in-terminal: opened a Terminal window for: $cmd" >&2
+waited=0
+while [ ! -f "$dir/exit" ] && [ "$waited" -lt "$wait_s" ]; do sleep 1; waited=$((waited+1)); done
+if [ ! -f "$dir/exit" ]; then
+  echo "in-terminal: no finish after ${wait_s}s; the window is still open. Transcript so far: $dir/transcript" >&2
+  exit 124
+fi
+rc=$(cat "$dir/exit")
+echo "--- what happened in the Terminal window (exit $rc) ---"
+# Strip colour codes and carriage-return redraws so the transcript reads as plain text.
+perl -pe 's/\e\][^\a\e]*(?:\a|\e\\)//g; s/\e[PX^_][^\e]*\e\\//g; s/\e\[[0-9;?]*[ -\/]*[@-~]//g; s/.*\r(?!$)//; s/\r$//; $_ = "" if /^(Saving session|Restored session|\[Process completed\])/' "$dir/transcript" 2>/dev/null | tail -n 120
+exit "$rc"
