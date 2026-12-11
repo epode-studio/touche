@@ -1,194 +1,109 @@
-import { useEffect, useRef, useState } from 'react';
-import { EditorQuiet, LoginWindow, PrivatePassword, TouchPrompt } from './Illustrations.jsx';
+import { useRef, useState } from 'react';
 
-const GITHUB = 'https://github.com/epode-studio/smooth-shell';
-const README = 'https://github.com/epode-studio/smooth-shell#readme';
+const GITHUB = 'https://github.com/epode-studio/touche';
+const README = 'https://github.com/epode-studio/touche#readme';
 const EPODE = 'https://epode.studio';
 
-// The three moments the demo plays, one after another. Each is what really
-// happens with the plugin on: Claude runs a command, the person does the one
-// thing only they can do, and Claude carries on.
-const scenes = [
-  {
-    command: 'sudo du -sh /var',
-    you: 'Touched the sensor',
-    asks: 'touch',
-    output: '4.2G    /var',
-  },
-  {
-    command: 'gh auth login',
-    you: 'Clicked Authorize in the browser',
-    asks: 'terminal',
-    output: '✓ Logged in to github.com',
-  },
-  {
-    command: 'git log --oneline -3',
-    you: 'Nothing at all',
-    asks: null,
-    output: 'a41c2e9 Fix header spacing\n7d03b1f Add dark mode\n2c9e5a0 First version',
-  },
-];
-
-const parts = [
-  { area: 'touch', Art: TouchPrompt, label: 'sudo asks for a touch' },
-  { area: 'login', Art: LoginWindow, label: 'Logins open in your Terminal' },
-  { area: 'quiet', Art: EditorQuiet, label: 'Editors and pagers never trap it' },
-  { area: 'private', Art: PrivatePassword, label: 'Your password stays out of the chat' },
-];
-
-const facts = [
-  'Every sudo shows what it will run.',
-  'Your password never enters the chat.',
-  'Nothing new to learn. Claude knows the rest.',
-];
-
-const steps = [
-  { title: 'Add the plugin', command: 'claude plugin marketplace add epode-studio/smooth-shell' },
-  { title: 'Install it', command: 'claude plugin install smooth-shell@smooth-shell' },
-  { title: 'Ask for something that needs sudo', prompt: 'Free up space in /var/log.' },
-];
-
-const prompts = [
-  'Log me in to GitHub.',
-  'Flush the DNS cache.',
-  'Save my Stripe key as a Cloudflare secret.',
-];
-
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-// Plays the three scenes on a loop, only while the demo is on screen.
-function useSession(ref) {
-  const [state, setState] = useState({ scene: 0, phase: 'typing', typed: '' });
-  const visible = useRef(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    const io = new IntersectionObserver(([entry]) => {
-      visible.current = entry.isIntersecting;
-    });
-    io.observe(el);
-
-    let alive = true;
-    const pause = async (ms) => {
-      await wait(ms);
-      while (alive && !visible.current) await wait(300);
-    };
-
-    (async () => {
-      for (let i = 0; alive; i = (i + 1) % scenes.length) {
-        const s = scenes[i];
-        if (reducedMotion()) {
-          setState({ scene: i, phase: 'done', typed: s.command });
-          await pause(4200);
-          continue;
-        }
-        for (let n = 1; n <= s.command.length && alive; n++) {
-          setState({ scene: i, phase: 'typing', typed: s.command.slice(0, n) });
-          await pause(45);
-        }
-        await pause(500);
-        if (s.asks) {
-          setState({ scene: i, phase: 'asking', typed: s.command });
-          await pause(1700);
-          setState({ scene: i, phase: 'answered', typed: s.command });
-          await pause(900);
-        }
-        setState({ scene: i, phase: 'done', typed: s.command });
-        await pause(2600);
-      }
-    })();
-
-    return () => {
-      alive = false;
-      io.disconnect();
-    };
-  }, [ref]);
-
-  return state;
-}
-
-function Fingerprint({ on }) {
+function Fingerprint() {
   return (
-    <svg className={`finger ${on ? 'is-on' : ''}`} viewBox="0 0 48 48" aria-hidden="true">
+    <svg className="finger" viewBox="0 0 48 48" aria-hidden="true">
       <circle cx="24" cy="24" r="22" />
       <path d="M15 30c0-6 4-11 9-11s9 5 9 11M19 33c0-5 2-9 5-9s5 4 5 9M24 28v7M12 22c2-5 7-9 12-9s10 4 12 9" />
     </svg>
   );
 }
 
-function Session() {
-  const ref = useRef(null);
-  const { scene, phase, typed } = useSession(ref);
-  const s = scenes[scene];
-  const asking = phase === 'asking' || phase === 'answered';
-
-  return (
-    <div className="demo" ref={ref}>
-      <div className="tile demo-app">
-        <div className="demo-top">
-          <span className="label">Claude Code</span>
+// The moments people know, each shown before and with Touché. The "with" side
+// is what the plugin really does: a Touch ID prompt, a secret dialog, or a
+// Terminal window, and then Claude carries on.
+const moments = [
+  {
+    title: 'Claude needs admin rights',
+    before: {
+      claude: (
+        <>
+          I need admin rights for this. Please run it yourself: <code>! sudo du -sh /var</code>
+        </>
+      ),
+      you: 'You copy it, paste it, type your password, and tell Claude it’s done.',
+    },
+    after: {
+      claude: 'Checking how much space /var uses.',
+      ask: (
+        <div className="ask touch">
+          <Fingerprint />
+          <strong>Touch ID</strong>
+          <span>
+            Claude wants to run as administrator: <code>du -sh /var</code>
+          </span>
         </div>
-        <div className="term" aria-hidden="true">
-          <p className="term-you">› {scene === 0 ? 'Find what is using space in /var' : scene === 1 ? 'Push this to GitHub' : 'What changed lately?'}</p>
-          <p className="term-cmd">
-            <span className="bullet">●</span> Bash({typed}
-            {phase === 'typing' ? <span className="caret" /> : ')'}
-          </p>
-          {phase === 'asking' && <p className="term-wait">⎿ waiting for you…</p>}
-          {phase === 'done' && <pre className="term-out">⎿ {s.output.split('\n').join('\n  ')}</pre>}
+      ),
+      done: '/var uses 4.2 GB. The logs take most of it.',
+    },
+  },
+  {
+    title: 'Claude needs a key',
+    before: {
+      claude: 'Paste your Stripe key here and I’ll save it as a Cloudflare secret.',
+      you: 'You paste it. Now your key sits in the chat history.',
+    },
+    after: {
+      claude: 'Saving your Stripe key as a Cloudflare secret.',
+      ask: (
+        <div className="ask dialog">
+          <strong>Claude needs a secret</strong>
+          <span>Stripe API key → Cloudflare secret</span>
+          <span className="field">••••••••••••••••</span>
+          <span className="small">It goes straight there. Claude never sees it.</span>
         </div>
-
-        {s.asks === 'touch' && (
-          <div className={`ask touch ${asking ? 'is-up' : ''}`} aria-hidden="true">
-            <Fingerprint on={phase === 'answered'} />
-            <strong>Touch ID</strong>
-            <span>
-              let Claude Code run as administrator: <code>du -sh /var</code>
-            </span>
+      ),
+      done: 'Saved. I never saw the key.',
+    },
+  },
+  {
+    title: 'Claude needs you to sign in',
+    before: {
+      claude: (
+        <>
+          Please open Terminal, run <code>gh auth login</code>, and tell me when you’re done.
+        </>
+      ),
+      you: 'You switch windows, run it, come back, and type “done”.',
+    },
+    after: {
+      claude: 'Signing you in to GitHub.',
+      ask: (
+        <div className="ask window">
+          <div className="window-bar">
+            <i />
+            <i />
+            <i />
+            <span>Claude needs you</span>
           </div>
-        )}
-        {s.asks === 'terminal' && (
-          <div className={`ask window ${asking ? 'is-up' : ''}`} aria-hidden="true">
-            <div className="window-bar">
-              <i />
-              <i />
-              <i />
-              <span>Claude Code needs you</span>
-            </div>
-            <pre>
-              {'$ gh auth login\n! One-time code: FFE9-C463\n'}
-              {phase === 'answered' ? '✓ Authentication complete.' : 'Waiting for the browser…'}
-            </pre>
-          </div>
-        )}
-      </div>
+          <pre>{'$ gh auth login\nOne-time code: FFE9-C463\n✓ Logged in'}</pre>
+        </div>
+      ),
+      done: 'You’re signed in. Pushing now.',
+    },
+  },
+];
 
-      <div className="tile demo-you">
-        <span className="overline">What you did</span>
-        <ul className="moments">
-          {scenes.map((m, i) => (
-            <li key={m.command} className={i === scene ? 'is-now' : i < scene ? 'is-past' : ''}>
-              <code>{m.command.split(' ').slice(0, 2).join(' ')}</code>
-              <span>{i <= scene ? m.you : ''}</span>
-            </li>
-          ))}
-        </ul>
-        <p className={`result ${phase === 'done' ? 'is-done' : ''}`}>
-          <span>Claude kept going.</span>
-        </p>
-        {/* One plain sentence for screen readers instead of the animation. */}
-        <p className="sr-only">
-          Claude runs sudo and you approve it with Touch ID; it runs a GitHub login and a Terminal window opens for you;
-          it reads the git log and nothing stops it.
-        </p>
-      </div>
-    </div>
-  );
-}
+const facts = [
+  'You always see what Claude wants to run.',
+  'Your passwords and keys never go into the chat.',
+  'Nothing new to learn. Claude knows what to do.',
+];
 
-// A click-to-copy line. The bubble next to the button is the live region, so
-// "Copied" is announced as well as shown.
+const steps = [
+  { title: 'Add Touché', command: 'claude plugin marketplace add epode-studio/touche' },
+  { title: 'Install it', command: 'claude plugin install touche@touche' },
+  { title: 'Ask for something that needs admin rights', prompt: 'How much space is /var using?' },
+];
+
+const prompts = ['Sign me in to GitHub.', 'Flush the DNS cache.', 'Save my Stripe key as a Cloudflare secret.'];
+
+// A click-to-copy line. The status bubble beside the button is the live
+// region, so "Copied" is announced as well as shown.
 function Copyable({ text, kind }) {
   const [msg, setMsg] = useState('');
   const timer = useRef(0);
@@ -221,11 +136,12 @@ export default function App() {
   return (
     <>
       <header className="bar">
-        <a href="#top" className="wordmark">
-          smooth-shell
+        <a href="#top" className="wordmark" aria-label="Touché">
+          <img src={`${import.meta.env.BASE_URL}touche-logo.svg`} alt="" />
         </a>
         <nav>
           <a href="#start">Get started</a>
+          <a href={EPODE}>epode.studio</a>
           <a href={GITHUB} className="pill">
             GitHub
           </a>
@@ -234,22 +150,31 @@ export default function App() {
 
       <main id="top">
         <section className="hero">
-          <h1>Touch ID for Claude Code.</h1>
-          <p className="lede">Claude never waits on a terminal again. Passwords, logins and prompts come to you, and Claude carries on.</p>
+          <h1>Touch to continue.</h1>
+          <p className="lede">
+            Claude Code stops getting stuck on passwords, keys and sign-ins.
+          </p>
         </section>
 
-        <section>
-          <Session />
-        </section>
-
-        <section>
-          <h2>How it works</h2>
-          <div className="works">
-            {parts.map(({ area, Art, label }) => (
-              <figure key={area} className={`tile art ${area}`}>
-                <Art />
-                <figcaption className="label">{label}</figcaption>
-              </figure>
+        <section aria-label="Before and with Touché">
+          <div className="moments">
+            {moments.map((m) => (
+              <article key={m.title} className="moment">
+                <span className="overline">{m.title}</span>
+                <div className="pair">
+                  <div className="tile side before">
+                    <span className="label">Before</span>
+                    <p className="bubble">{m.before.claude}</p>
+                    <p className="you">{m.before.you}</p>
+                  </div>
+                  <div className="tile side after">
+                    <span className="label is-blue">With Touché</span>
+                    <p className="bubble">{m.after.claude}</p>
+                    <div className="stage">{m.after.ask}</div>
+                    <p className="bubble done">{m.after.done}</p>
+                  </div>
+                </div>
+              </article>
             ))}
           </div>
           <ul className="facts">
@@ -270,7 +195,7 @@ export default function App() {
               </li>
             ))}
             <li className="tile hint">
-              <p>The first sudo asks for your Mac password once. After that, a touch.</p>
+              <p>The first time, you type your Mac password once. After that, a touch.</p>
             </li>
           </ol>
         </section>
@@ -300,7 +225,7 @@ export default function App() {
           </div>
           <div>
             <span className="overline">Needs</span>
-            <p>A Mac with Touch ID and Claude Code. On other systems, editors and pagers still stay out of the way.</p>
+            <p>A Mac with Touch ID, and Claude Code.</p>
           </div>
           <div>
             <span className="overline">Made by</span>

@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/smooth-shell\" session-start"
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/touche\" session-start"
           }
         ]
       }
@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/smooth-shell\" pre-bash"
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/touche\" pre-bash"
           }
         ]
       }
@@ -27,7 +27,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/smooth-shell\" post-bash"
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/touche\" post-bash"
           }
         ]
       }

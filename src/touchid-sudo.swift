@@ -17,7 +17,7 @@ import LocalAuthentication
 import Security
 import OpenDirectory
 
-let service = "smooth-shell sudo"
+let service = "touche sudo"
 let account = NSUserName()
 
 func fail(_ msg: String, _ code: Int32) -> Never {
@@ -69,7 +69,7 @@ case "store":
   SecItemDelete(query() as CFDictionary)
   var q = query()
   q[kSecValueData as String] = line.data(using: .utf8)!
-  q[kSecAttrLabel as String] = "smooth-shell: Mac password for sudo (Touch ID)"
+  q[kSecAttrLabel as String] = "Touché: Mac password for sudo (Touch ID)"
   let s = SecItemAdd(q as CFDictionary, nil)
   if s != errSecSuccess { fail("could not keep it in the Keychain (\(s))", 1) }
   exit(0)
@@ -81,7 +81,7 @@ case "get":
   guard ctx.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &err) else {
     fail("Touch ID unavailable: \(err?.localizedDescription ?? "unknown")", 3)
   }
-  let what = ProcessInfo.processInfo.environment["SMOOTH_SHELL_SUDO_WHAT"] ?? ""
+  let what = ProcessInfo.processInfo.environment["TOUCHE_SUDO_WHAT"] ?? ""
   let reason = what.isEmpty ? "let Claude Code run a command as administrator"
                             : "let Claude Code run as administrator: \(what)"
   let sem = DispatchSemaphore(value: 0)

@@ -3,7 +3,7 @@
 cd "$(dirname "$0")/.." || exit 1
 S=su; S=${S}do   # keep the word out of this file's own command lines
 fail=0
-pre() { local o; o=$(jq -n --arg c "$1" '{tool_input:{command:$c}}' | bin/smooth-shell pre-bash); [ -n "$o" ] || { echo "(unchanged)"; return; }; jq -r '.hookSpecificOutput.updatedInput.command' <<<"$o" | sed 's/^export SUDO_ASKPASS="[^"]*" SMOOTH_SHELL_SUDO_WHAT=[^;]*; //; s#"[^"]*/bin/in-terminal"#in-terminal#'; }
+pre() { local o; o=$(jq -n --arg c "$1" '{tool_input:{command:$c}}' | bin/touche pre-bash); [ -n "$o" ] || { echo "(unchanged)"; return; }; jq -r '.hookSpecificOutput.updatedInput.command' <<<"$o" | sed 's/^export SUDO_ASKPASS="[^"]*" TOUCHE_SUDO_WHAT=[^;]*; //; s#"[^"]*/bin/in-terminal"#in-terminal#'; }
 check() { got=$(pre "$1"); if [ "$got" = "$2" ]; then echo "ok    $1"; else echo "FAIL  $1"; echo "      want: $2"; echo "      got:  $got"; fail=1; fi; }
 check "$S du -sh /var"                 "$S -A du -sh /var"
 check "ls && $S mdutil -s /"           "ls && $S -A mdutil -s /"
@@ -19,8 +19,8 @@ check "gh auth login"                  "in-terminal gh\\ auth\\ login"
 check "docker login --password-stdin"  "(unchanged)"
 check "gh auth login | cat"            "(unchanged)"
 check "ls"                             "(unchanged)"
-out=$(printf '%s' '{"hook_event_name":"PostToolUseFailure","tool_input":{"command":"x"},"error":"sudo: a terminal is required to read the password"}' | bin/smooth-shell post-bash)
+out=$(printf '%s' '{"hook_event_name":"PostToolUseFailure","tool_input":{"command":"x"},"error":"sudo: a terminal is required to read the password"}' | bin/touche post-bash)
 [ -n "$out" ] && echo "ok    failure hint on 'a terminal is required'" || { echo "FAIL  failure hint"; fail=1; }
-out=$(printf '%s' '{"hook_event_name":"PostToolUseFailure","tool_input":{"command":"x"},"error":"file not found"}' | bin/smooth-shell post-bash)
+out=$(printf '%s' '{"hook_event_name":"PostToolUseFailure","tool_input":{"command":"x"},"error":"file not found"}' | bin/touche post-bash)
 [ -z "$out" ] && echo "ok    no hint on an unrelated failure" || { echo "FAIL  hint on unrelated failure"; fail=1; }
 exit $fail

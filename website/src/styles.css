@@ -79,7 +79,8 @@ h3 { font-size: clamp(20px, 1.8vw, 26px); line-height: 1.15; letter-spacing: -0.
   padding: 0 var(--bar-pad);
 }
 
-.wordmark { font-family: var(--font-heading); font-size: 26px; letter-spacing: -0.03em; text-decoration: none; }
+.wordmark { display: block; text-decoration: none; }
+.wordmark img { display: block; height: 22px; width: auto; }
 
 .bar nav { display: flex; align-items: center; gap: 24px; font-size: 15px; }
 .bar nav a { text-decoration: none; }
@@ -100,10 +101,10 @@ main > section { padding: 0 var(--gutter); margin-bottom: var(--space); }
 
 .hero .lede {
   margin-top: clamp(24px, 3vw, 40px);
-  font-family: var(--font-heading);
-  font-size: clamp(22px, 2.4vw, 34px);
-  line-height: 1.2;
-  letter-spacing: -0.015em;
+  max-width: 34ch;
+  font-size: clamp(17px, 1.3vw, 20px);
+  line-height: 1.45;
+  color: var(--muted, #6b6b6b);
 }
 
 /* Rounded panel, as in the epode work grid. */
@@ -125,75 +126,119 @@ main > section { padding: 0 var(--gutter); margin-bottom: var(--space); }
   font-size: 14px;
 }
 
-/* ---------- Sam's week: the self-playing demo ---------- */
+/* ---------- Before and with Touché ---------- */
 
-.demo {
-  display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  gap: var(--gutter);
-}
+.moments { display: grid; gap: clamp(48px, 6vw, 96px); }
 
-.demo-app { grid-column: span 8; padding: clamp(24px, 4vw, 56px); min-height: 520px; }
-.demo-you {
-  grid-column: span 4;
+.moment .overline { margin-bottom: 16px; }
+
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gutter); }
+
+.side {
   display: flex;
   flex-direction: column;
-  padding: clamp(24px, 3vw, 40px);
+  align-items: flex-start;
+  gap: 16px;
+  min-height: clamp(380px, 32vw, 460px);
+  padding: clamp(72px, 6vw, 88px) clamp(24px, 3vw, 40px) clamp(24px, 3vw, 40px);
 }
 
-.demo-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
-.demo-top .label { position: static; }
+.side .label { top: 20px; bottom: auto; left: 20px; }
+.label.is-blue { background: var(--delphinium); color: var(--paper); }
 
-.result {
+.before { background: none; border: 1px solid var(--line); }
+
+/* Claude speaking: a plain white bubble. */
+.bubble {
+  max-width: 34ch;
+  padding: 14px 18px;
+  border-radius: 20px 20px 20px 6px;
+  background: var(--paper);
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.before .bubble { background: var(--card); }
+.bubble code, .ask code { font-family: var(--font-mono); font-size: 0.86em; }
+
+.you {
   margin-top: auto;
+  max-width: 30ch;
   font-family: var(--font-heading);
-  font-size: clamp(36px, 4.4vw, 64px);
-  line-height: 1;
-  letter-spacing: -0.03em;
+  font-size: clamp(18px, 1.6vw, 22px);
+  line-height: 1.25;
+  opacity: 0.55;
 }
 
-.result span { display: inline-block; transition: color 0.6s var(--ease); }
-.result.is-done span { color: var(--delphinium); animation: arrive 0.9s var(--ease); }
+.stage { align-self: center; }
 
-@keyframes arrive {
-  from { opacity: 0; transform: translateY(12px); filter: blur(6px); }
-  to { opacity: 1; transform: none; filter: none; }
-}
+/* What asks the person. */
+.ask { box-shadow: 0 24px 60px rgba(11, 11, 11, 0.12); }
 
-@media (max-width: 900px) {
-  .demo-app, .demo-you { grid-column: span 12; }
-  .demo-app { min-height: 500px; }
-  .term { font-size: 13px; }
-  .result { margin-top: 32px; }
-}
-
-/* ---------- How it works: five illustrated tiles ---------- */
-
-.works {
+.ask.touch, .ask.dialog {
   display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  grid-template-rows: repeat(2, clamp(300px, 30vw, 440px));
-  grid-template-areas:
-    'touch touch touch touch touch login login login login login login login'
-    'quiet quiet quiet quiet quiet quiet quiet private private private private private';
-  gap: var(--gutter);
+  justify-items: center;
+  gap: 8px;
+  width: min(300px, 100%);
+  padding: 24px 22px;
+  border-radius: 22px;
+  background: var(--paper);
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.45;
 }
 
-.art.touch { grid-area: touch; }
-.art.login { grid-area: login; }
-.art.quiet { grid-area: quiet; }
-.art.private { grid-area: private; }
+.ask strong { font-family: var(--font-heading); font-weight: 400; font-size: 19px; }
+.ask .field { width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--card); letter-spacing: 0.1em; }
+.ask .small { font-size: 12px; opacity: 0.55; }
 
-.art .ill {
-  position: absolute;
-  inset: 0 0 40px;
-  width: 100%;
-  height: calc(100% - 40px);
+.finger { width: 56px; height: 56px; }
+.finger circle { fill: rgba(72, 120, 216, 0.12); }
+.finger path { fill: none; stroke: var(--delphinium); stroke-width: 2.2; stroke-linecap: round; }
+
+.ask.window {
+  width: min(320px, 100%);
+  border-radius: 16px;
+  background: var(--ink);
+  color: var(--paper);
+  overflow: hidden;
+}
+
+.window-bar { display: flex; align-items: center; gap: 7px; padding: 12px 14px; font-size: 12px; }
+.window-bar i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255, 255, 255, 0.25); }
+.window-bar span { margin-left: 8px; opacity: 0.6; }
+.ask.window pre { padding: 4px 18px 18px; font-family: var(--font-mono); font-size: 13px; line-height: 1.7; white-space: pre-wrap; }
+
+.bubble.done { color: var(--delphinium); }
+
+/* The "with" side plays on a loop: the ask comes up, is answered, and
+   Claude's reply arrives. Without motion it simply shows the end state. */
+@media (prefers-reduced-motion: no-preference) {
+  .after .stage { animation: ask-up 7s var(--ease) infinite; }
+  .after .finger circle { animation: touched 7s var(--ease) infinite; }
+  .after .finger path { animation: touched-line 7s var(--ease) infinite; }
+  .after .done { animation: reply 7s var(--ease) infinite; }
+}
+
+@keyframes ask-up {
+  0%, 8% { opacity: 0; transform: translateY(14px) scale(0.98); }
+  18%, 92% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(14px) scale(0.98); }
+}
+
+@keyframes touched { 0%, 38% { fill: rgba(72, 120, 216, 0.12); } 46%, 100% { fill: var(--delphinium); } }
+@keyframes touched-line { 0%, 38% { stroke: var(--delphinium); } 46%, 100% { stroke: var(--paper); } }
+
+@keyframes reply {
+  0%, 52% { opacity: 0; transform: translateY(10px); }
+  60%, 92% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(10px); }
 }
 
 @media (max-width: 800px) {
-  .works { grid-template-columns: 1fr; grid-template-rows: none; grid-template-areas: none; }
-  .art { grid-area: auto !important; aspect-ratio: 4 / 3; }
+  .pair { grid-template-columns: 1fr; }
+  .side { min-height: 0; }
+  .before .you { margin-top: 8px; }
 }
 
 .facts {
@@ -217,32 +262,6 @@ main > section { padding: 0 var(--gutter); margin-bottom: var(--space); }
 @media (max-width: 800px) {
   .facts { grid-template-columns: 1fr; gap: 32px; }
 }
-
-/* Illustration colours. */
-.ill { font-family: var(--font-text); }
-.ill-paper { fill: var(--paper); }
-.ill-faint { fill: var(--faint); }
-.ill-line { fill: var(--line); }
-.ill-ink { fill: var(--ink); }
-.ill-text { fill: var(--ink); }
-.ill-text .ill-on-ink, .ill-on-ink { fill: var(--paper); }
-.ill-soft { fill: rgba(11, 11, 11, 0.5); }
-.ill-mono { fill: var(--ink); font-family: var(--font-mono); font-size: 14px; }
-.ill-blue { fill: var(--delphinium); }
-.ill-blue-text { fill: var(--delphinium); }
-.ill-stroke { stroke: rgba(11, 11, 11, 0.25); stroke-width: 1.5; }
-.ill-cursor { stroke: var(--paper); stroke-width: 1.5; stroke-linejoin: round; }
-
-.ill-blue-line {
-  fill: none;
-  stroke: var(--delphinium);
-  stroke-width: 2;
-  stroke-dasharray: 4 6;
-  animation: flow 1.2s linear infinite;
-}
-
-@keyframes flow { to { stroke-dashoffset: -20; } }
-
 
 /* ---------- Get started ---------- */
 
@@ -359,108 +378,6 @@ main > section { padding: 0 var(--gutter); margin-bottom: var(--space); }
 }
 
 
-/* ---------- The session demo ---------- */
-
-.demo-app { overflow: hidden; }
-
-.term { font-family: var(--font-mono); font-size: 15px; line-height: 1.7; }
-.term p, .term pre { margin: 0 0 6px; white-space: pre-wrap; font: inherit; }
-.term-you { opacity: 0.55; margin-bottom: 18px !important; }
-.term-cmd .bullet { color: var(--delphinium); margin-right: 8px; }
-.term-wait { opacity: 0.5; animation: breathe 1.6s var(--ease) infinite; }
-.term-out { padding-left: 2px; animation: open 0.5s var(--ease); }
-
-.caret {
-  display: inline-block;
-  width: 9px;
-  height: 1.1em;
-  margin-left: 2px;
-  vertical-align: -0.2em;
-  background: var(--ink);
-  animation: blink 1s steps(1) infinite;
-}
-
-@keyframes blink { 50% { opacity: 0; } }
-@keyframes breathe { 50% { opacity: 0.2; } }
-
-/* What asks the person: a Touch ID sheet, or a Terminal window. */
-.ask {
-  position: absolute;
-  right: clamp(20px, 4vw, 48px);
-  bottom: clamp(20px, 4vw, 48px);
-  opacity: 0;
-  transform: translateY(16px) scale(0.98);
-  transition: opacity 0.5s var(--ease), transform 0.6s var(--ease);
-  pointer-events: none;
-}
-
-.ask.is-up { opacity: 1; transform: none; }
-
-.ask.touch {
-  display: grid;
-  justify-items: center;
-  gap: 10px;
-  width: min(300px, 80%);
-  padding: 28px 24px 26px;
-  border-radius: 24px;
-  background: var(--paper);
-  box-shadow: 0 24px 60px rgba(11, 11, 11, 0.12);
-  text-align: center;
-  font-size: 14px;
-  line-height: 1.45;
-}
-
-.ask.touch strong { font-family: var(--font-heading); font-weight: 400; font-size: 20px; }
-.ask.touch code { font-family: var(--font-mono); font-size: 13px; }
-
-.finger { width: 64px; height: 64px; }
-.finger circle { fill: rgba(72, 120, 216, 0.12); transition: fill 0.4s var(--ease); }
-.finger path { fill: none; stroke: var(--delphinium); stroke-width: 2.2; stroke-linecap: round; }
-.finger.is-on circle { fill: var(--delphinium); }
-.finger.is-on path { stroke: var(--paper); }
-
-.ask.window {
-  width: min(360px, 86%);
-  border-radius: 16px;
-  background: var(--ink);
-  color: var(--paper);
-  box-shadow: 0 24px 60px rgba(11, 11, 11, 0.18);
-  overflow: hidden;
-}
-
-.window-bar { display: flex; align-items: center; gap: 7px; padding: 12px 14px; font-size: 12px; }
-.window-bar i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255, 255, 255, 0.25); }
-.window-bar span { margin-left: 8px; opacity: 0.6; }
-.ask.window pre { padding: 6px 18px 20px; font-family: var(--font-mono); font-size: 13px; line-height: 1.7; white-space: pre-wrap; }
-
-/* The right-hand column: what the person did in each moment. */
-.moments { list-style: none; margin-top: 24px; }
-
-.moments li {
-  display: grid;
-  grid-template-columns: 7.5rem 1fr;
-  align-items: baseline;
-  gap: 12px;
-  padding: 16px 0;
-  border-top: 1px solid var(--line);
-  font-size: 15px;
-  opacity: 0.35;
-  transition: opacity 0.5s var(--ease);
-}
-
-.moments li.is-past { opacity: 0.6; }
-.moments li.is-now { opacity: 1; }
-.moments code { font-family: var(--font-mono); font-size: 13px; }
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 /* ---------- Copy feedback (live region beside the button) ---------- */
 
 .copy-wrap { position: relative; display: inline-flex; max-width: 100%; }
@@ -469,32 +386,3 @@ main > section { padding: 0 var(--gutter); margin-bottom: var(--space); }
 .copy[data-copied] em { background: var(--delphinium); color: var(--paper); opacity: 1; }
 .tip { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-/* ---------- Illustration extras ---------- */
-
-.ill-card { fill: var(--card); }
-.ill-dim { fill: rgba(255, 255, 255, 0.25); }
-.ill-mono-s { font-family: var(--font-mono); font-size: 12px; }
-.ill-blue-soft { fill: rgba(72, 120, 216, 0.12); }
-.ill-finger { fill: none; stroke: var(--delphinium); stroke-width: 2.2; stroke-linecap: round; }
-.ill-shackle { fill: none; stroke: var(--ink); stroke-width: 5; stroke-linecap: round; }
-
-.art.touch .ill-blue-soft { animation: glow 3s var(--ease) infinite; transform-box: fill-box; transform-origin: center; }
-
-@keyframes glow {
-  0%, 55%, 100% { transform: scale(1); fill: rgba(72, 120, 216, 0.12); }
-  70% { transform: scale(1.12); fill: rgba(72, 120, 216, 0.3); }
-}
-
-.art.login .ill-pop { animation: rise 4s var(--ease) infinite; }
-
-/* Visible most of the cycle; it steps away and comes back up. */
-@keyframes rise {
-  0%, 72% { opacity: 1; transform: none; }
-  84%, 88% { opacity: 0; transform: translateY(14px); }
-  100% { opacity: 1; transform: none; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ask { transition: opacity 0.2s linear; transform: none !important; }
-  .caret { animation: none; }
-}

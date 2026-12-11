@@ -1,34 +1,33 @@
-# smooth-shell
+<h1><img src="assets/logo.svg" alt="Touché" height="48"></h1>
 
-**Website:** https://epode-studio.github.io/smooth-shell/
+**Touch to continue.** A Claude Code plugin that stops Claude from getting stuck.
 
-A Claude Code plugin that keeps Claude's terminal from hanging. Claude's shell has no keyboard, so anything that waits for a person used to stall the session or end with "type `! …` yourself". With smooth-shell:
+**Website:** https://epode-studio.github.io/touche/
 
-| When a command… | what happens |
-|---|---|
-| would open an editor or a pager | it can't: editors and pagers are off, so it fails at once and Claude passes the text directly |
-| needs `sudo` | a Touch ID prompt names the command; touch to allow. The first time, a dialog shows the command and asks for your Mac password, which is checked and kept in your Keychain for Touch ID. To forget it: `bin/touchid-sudo forget` |
-| is a login (`gh auth login`, `wrangler login`, `docker login`, …) | a Terminal window opens for you; Claude waits, then carries on with the result |
-| fails because it wanted a terminal | Claude is told to re-run it with `in-terminal` |
+Without it, Claude stops whenever it needs you:
 
-Secrets use the same dialog, naming what is asked for and where it goes; Claude never sees the value. Each request is logged (which way it was answered, never the secret) in `~/Library/Logs/smooth-shell.log`.
+- "I need admin rights. Please run this yourself: `! sudo …`"
+- "Paste your API key here and I'll save it."
+- "Open Terminal, run `gh auth login`, and tell me when you're done."
 
-Claude can also run anything in your Terminal on purpose: `in-terminal <command>`.
+With Touché, the same moments look like this:
 
-macOS only (Terminal.app, Touch ID, the System Events dialog). The Touch ID helper is built from `src/touchid-sudo.swift` with `swiftc` at session start. The dialog needs Terminal → System Events allowed under Privacy & Security → Automation, once.
+| Claude needs… | what you do | then |
+|---|---|---|
+| admin rights (`sudo`) | touch the fingerprint sensor. The prompt shows what will run | Claude carries on |
+| a password or API key | type it into a small dialog. It goes straight where it's needed | Claude never sees it |
+| you to sign in (`gh auth login`, `wrangler login`, …) | a Terminal window opens by itself; you finish there | Claude reads the result and carries on |
+
+It also stops the quieter hangs: commands that would wait for an editor or a scrolling screen nobody can see now fail at once, and Claude passes the text directly instead.
+
+The first time Claude needs admin rights, a dialog asks for your Mac password. It's checked, kept in your Keychain, and from then on a touch releases it. To forget it: `bin/touchid-sudo forget`. Each request is logged in `~/Library/Logs/touche.log` (which way it was answered, never the secret).
+
+Needs a Mac with Touch ID. On Linux and Windows only the editor and pager part applies; everything else passes through.
 
 ## Install
 
-From the epode plugin list (the one crosstalk comes from):
-
-    claude plugin install smooth-shell@epode
-
-Or on its own:
-
-    claude plugin marketplace add epode-studio/smooth-shell
-    claude plugin install smooth-shell@smooth-shell
-
-On Linux or Windows only the editor and pager settings apply; everything else passes through.
+    claude plugin marketplace add epode-studio/touche
+    claude plugin install touche@touche
 
 ## Test
 

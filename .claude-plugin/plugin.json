@@ -1,7 +1,8 @@
 {
-  "name": "smooth-shell",
-  "version": "0.1.0",
-  "description": "Claude's terminal never hangs: no editor or pager traps, sudo through a password dialog, and logins in a real Terminal window that Claude waits for.",
+  "name": "touche",
+  "version": "0.2.0",
+  "description": "Touch to continue: Claude Code stops getting stuck. Passwords, logins and secrets come to you as a Touch ID prompt, a dialog or a Terminal window, and Claude carries on.",
   "author": { "name": "Paul Nylund" },
-  "license": "MIT"
+  "license": "MIT",
+  "homepage": "https://epode-studio.github.io/touche/"
 }

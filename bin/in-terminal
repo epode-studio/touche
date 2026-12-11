@@ -7,8 +7,8 @@
 set -u
 [ $# -gt 0 ] || { echo "usage: in-terminal <command...>" >&2; exit 64; }
 cmd="$*"
-wait_s="${SMOOTH_SHELL_WAIT:-570}"
-dir=$(mktemp -d -t smooth-shell)
+wait_s="${TOUCHE_WAIT:-570}"
+dir=$(mktemp -d -t touche)
 printf '%s' "$cmd" > "$dir/cmd"
 printf '%s' "$PWD" > "$dir/cwd"
 cat > "$dir/run.command" <<RUN

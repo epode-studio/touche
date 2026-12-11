@@ -1,5 +1,5 @@
 #!/bin/sh
-# smooth-shell askpass: how Claude's sudo and secrets reach a person.
+# Touché askpass: how Claude's sudo and secrets reach a person.
 #
 # For sudo (SUDO_ASKPASS):
 #   1. Touch ID, if a password is kept: touchid-sudo shows a Touch ID prompt that
@@ -10,7 +10,7 @@
 #   a dialog naming the secret and where it goes (CLAUDE_ASKPASS_DEST).
 #   Pipe the output straight into the consumer; never print or capture it:
 #     CLAUDE_ASKPASS_PROMPT="Paddle API key" CLAUDE_ASKPASS_DEST="Cloudflare secret" \
-#       "$SMOOTH_SHELL_ASKPASS" | cf secret put PADDLE_API_KEY
+#       "$TOUCHE_ASKPASS" | cf secret put PADDLE_API_KEY
 #
 # Lessons kept from ~/.claude/askpass.sh (2026-07-26, 2026-11-09):
 # - The dialog goes through System Events. A bare `display dialog` from Claude's
@@ -23,9 +23,9 @@ here="$(cd "$(dirname "$0")" && pwd)"
 TIMEOUT="${CLAUDE_ASKPASS_TIMEOUT:-120}"
 tid="$here/touchid-sudo"
 
-# One line per request in ~/Library/Logs/smooth-shell.log: which way it was
+# One line per request in ~/Library/Logs/touche.log: which way it was
 # answered, never the secret.
-log() { printf '%s %s\n' "$(date '+%F %T')" "$*" >> "$HOME/Library/Logs/smooth-shell.log" 2>/dev/null; }
+log() { printf '%s %s\n' "$(date '+%F %T')" "$*" >> "$HOME/Library/Logs/touche.log" 2>/dev/null; }
 
 clean() { printf '%s' "$1" | tr -d '"\\' | tr '\n' ' ' | cut -c1-300; }
 
@@ -35,12 +35,12 @@ if [ -z "${CLAUDE_ASKPASS_PROMPT:-}" ]; then
   if [ -x "$tid" ] && "$tid" has; then
     pw=$("$tid" get); rc=$?
     case $rc in
-      0) log "sudo: Touch ID ok (${SMOOTH_SHELL_SUDO_WHAT:-?})"; printf '%s\n' "$pw"; exit 0 ;;
+      0) log "sudo: Touch ID ok (${TOUCHE_SUDO_WHAT:-?})"; printf '%s\n' "$pw"; exit 0 ;;
       1) log "sudo: Touch ID cancelled"; echo "askpass: Touch ID was cancelled or refused; nothing ran." >&2; exit 1 ;;
       *) log "sudo: Touch ID not available (rc=$rc), using the dialog" ;;  # 2 no password kept, 3 Touch ID unavailable: use the dialog
     esac
   fi
-  what=$(clean "${SMOOTH_SHELL_SUDO_WHAT:-a command}")
+  what=$(clean "${TOUCHE_SUDO_WHAT:-a command}")
   where=$(clean "$(basename "$PWD")")
   TITLE="Claude Code wants to run as administrator"
   BODY="${what}\n\nin ${where}\n\nEnter your Mac password to allow it."

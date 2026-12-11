@@ -1,5 +1,5 @@
 #!/bin/bash
-# smooth-shell: Claude Code hooks that keep Claude's terminal from ever hanging:
+# Touché: Claude Code hooks that keep Claude's terminal from ever hanging:
 # editors and pagers off, passwords through Touch ID or a dialog, and anything
 # that needs a person handed to a real terminal.
 set -uo pipefail
@@ -31,17 +31,17 @@ case "${1:-}" in
 session-start)
   src="$here/../src/touchid-sudo.swift"
   if [ "$mac" = 1 ] && [ -f "$src" ] && command -v swiftc >/dev/null && { [ ! -x "$here/touchid-sudo" ] || [ "$src" -nt "$here/touchid-sudo" ]; }; then
-    swiftc -O -o "$here/touchid-sudo" "$src" >/dev/null 2>&1 || echo "smooth-shell: could not build the Touch ID helper; sudo -A will use the password dialog" >&2
+    swiftc -O -o "$here/touchid-sudo" "$src" >/dev/null 2>&1 || echo "Touché: could not build the Touch ID helper; sudo -A will use the password dialog" >&2
   fi
   if [ -n "${CLAUDE_ENV_FILE:-}" ]; then
     {
       for kv in "${ENV_VARS[@]}"; do echo "export $kv"; done
       [ "$mac" = 1 ] && echo "export SUDO_ASKPASS=\"$askpass\""
-      echo "export SMOOTH_SHELL_ASKPASS=\"$askpass\""
+      echo "export TOUCHE_ASKPASS=\"$askpass\""
       echo "export PATH=\"$here:\$PATH\""
     } >> "$CLAUDE_ENV_FILE"
   fi
-  jq -n --arg t "smooth-shell is on. Your Bash commands never get a keyboard, so: (1) \`sudo\` is automatic: the person approves with Touch ID or a password dialog that shows the command; never ask them to type a sudo command. Each \`sudo\` asks again, so put all privileged steps of one job in ONE \`sudo sh -c '…'\`, never one sudo per step or per loop pass. (2) A command that needs a person (a login, a passphrase, a confirmation, a full-screen program): run it as \`in-terminal <command>\`. It opens a real Terminal window, waits until they finish, and returns the transcript and exit code. Use it instead of asking the person to type \`! <command>\`. (3) Secrets: \`CLAUDE_ASKPASS_PROMPT='<what>' CLAUDE_ASKPASS_DEST='<where it goes>' \"\$SMOOTH_SHELL_ASKPASS\" | <consumer>\`, never through chat; never print or capture its output. (4) Editors and pagers are off: pass messages with -m, never expect one to open. (5) When a safety rule blocks an action until the person asks for it (a merge, a deploy), ask in one plain line, such as \"Merge #123?\", and do it once they say yes; never hand them a command to type." \
+  jq -n --arg t "Touché is on. Your Bash commands never get a keyboard, so: (1) \`sudo\` is automatic: the person approves with Touch ID or a password dialog that shows the command; never ask them to type a sudo command. Each \`sudo\` asks again, so put all privileged steps of one job in ONE \`sudo sh -c '…'\`, never one sudo per step or per loop pass. (2) A command that needs a person (a login, a passphrase, a confirmation, a full-screen program): run it as \`in-terminal <command>\`. It opens a real Terminal window, waits until they finish, and returns the transcript and exit code. Use it instead of asking the person to type \`! <command>\`. (3) Secrets: \`CLAUDE_ASKPASS_PROMPT='<what>' CLAUDE_ASKPASS_DEST='<where it goes>' \"\$TOUCHE_ASKPASS\" | <consumer>\`, never through chat; never print or capture its output. (4) Editors and pagers are off: pass messages with -m, never expect one to open. (5) When a safety rule blocks an action until the person asks for it (a merge, a deploy), ask in one plain line, such as \"Merge #123?\", and do it once they say yes; never hand them a command to type." \
     '{hookSpecificOutput:{hookEventName:"SessionStart",additionalContext:$t}}'
   ;;
 
@@ -67,7 +67,7 @@ pre-bash)
   sudoed=$(printf '%s' "$new" | perl "$here/rewrite-sudo.pl")
   if [ "$sudoed" != "$new" ]; then
     what=$(printf '%s' "$sudoed" | perl -ne 'while (/sudo -A\s+([^;&|)\n]*)/g) { my $w = $1; $w =~ s/\s+$//; push @w, $w } END { print join("  ·  ", @w) }')
-    new="export SUDO_ASKPASS=\"$askpass\" SMOOTH_SHELL_SUDO_WHAT=$(printf '%q' "$what"); $sudoed"
+    new="export SUDO_ASKPASS=\"$askpass\" TOUCHE_SUDO_WHAT=$(printf '%q' "$what"); $sudoed"
     note="${note:+$note. }sudo: Touch ID or a password dialog will ask you to allow it."
   fi
   [ "$new" != "$cmd" ] || [ -n "$timeout" ] || exit 0
@@ -85,8 +85,8 @@ post-bash)
   out=$(jq -r '[.error, .tool_response.stderr, .tool_response.stdout, .tool_response] | map(select(. != null) | tostring) | join("\n")' <<<"$input" | tail -c 4000)
   grep -Eq "$NEEDS_TTY" <<<"$out" || exit 0
   ev=$(jq -r '.hook_event_name // "PostToolUseFailure"' <<<"$input")
-  jq -n --arg ev "$ev" '{hookSpecificOutput:{hookEventName:$ev,additionalContext:"smooth-shell: that command wanted a terminal or a person. If it needs the person (a login, a passphrase, a choice), run it again as `in-terminal <command>`: a Terminal window opens for them and you get the result. If it wanted an editor, pass the text directly (for example `git commit -m`). If it was sudo, plain `sudo` already opens a password dialog."}}'
+  jq -n --arg ev "$ev" '{hookSpecificOutput:{hookEventName:$ev,additionalContext:"Touché: that command wanted a terminal or a person. If it needs the person (a login, a passphrase, a choice), run it again as `in-terminal <command>`: a Terminal window opens for them and you get the result. If it wanted an editor, pass the text directly (for example `git commit -m`). If it was sudo, plain `sudo` already opens a password dialog."}}'
   ;;
 
-*) echo "usage: smooth-shell session-start|pre-bash|post-bash" >&2; exit 64 ;;
+*) echo "usage: touche session-start|pre-bash|post-bash" >&2; exit 64 ;;
 esac

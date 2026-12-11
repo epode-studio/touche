@@ -1,7 +1,7 @@
 {
-  "name": "smooth-shell",
+  "name": "touche",
   "owner": { "name": "Paul Nylund" },
   "plugins": [
-    { "name": "smooth-shell", "source": "./", "description": "Claude's terminal never hangs: no editor or pager traps, sudo through a password dialog, logins in a real Terminal window." }
+    { "name": "touche", "source": "./", "description": "Touch to continue: Claude Code stops getting stuck on passwords, logins and secrets." }
   ]
 }
